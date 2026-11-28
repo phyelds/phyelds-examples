@@ -13,6 +13,12 @@ phyelds-simulator = "^10.0.0"
 phyelds-vmas = "^10.0.0"
 imageio = "^2.37.2"
 
+# Optional, as it installs PyTorch: poetry install --with gpu
+[tool.poetry.group.gpu]
+optional = true
+
+[tool.poetry.group.gpu.dependencies]
+phyelds-gpu = "^10.4.0"
 
 [build-system]
 requires = ["poetry-core"]

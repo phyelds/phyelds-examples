@@ -42,10 +42,14 @@ def world(count: int, seed: int, device: str = "cpu") -> tuple[GraphTopology, to
     Returns:
         The graph of the devices, and the ``source`` sensor, one row per device.
     """
+    return radius_topology(cloud(count, seed, device), 1.0), torch.arange(count, device=device) == 0
+
+
+def cloud(count: int, seed: int, device: str = "cpu") -> torch.Tensor:
+    """The positions of ``count`` random devices, dense enough for about 8 neighbors within 1."""
     generator = torch.Generator(device=device).manual_seed(seed)
     side = math.sqrt(count / 2.5)
-    positions = torch.rand(count, 2, dtype=torch.float64, device=device, generator=generator) * side
-    return radius_topology(positions, 1.0), torch.arange(count, device=device) == 0
+    return torch.rand(count, 2, dtype=torch.float64, device=device, generator=generator) * side
 
 
 def run_plain(topology: GraphTopology, source: torch.Tensor, rounds: int) -> list[float]:

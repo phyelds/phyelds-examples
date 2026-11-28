@@ -18,6 +18,11 @@ collective behaviour emerge.
 | ![A band of devices grows from the source to the target](assets/channel.gif) | ![The network splits into areas around elected leaders](assets/scr.gif) | ![20 robots align their headings and fly away as one flock](assets/vicsek.gif) |
 | [`src/channel.py`](src/channel.py) | [`src/scr.py`](src/scr.py) | [`src/VicsekFlocking.py`](src/VicsekFlocking.py) |
 
+![The same gradient on 5,000 devices: phyelds-gpu settles it before the plain runtime has done a handful of rounds](assets/gpu.gif)
+
+The same gradient, in real time on a CPU: phyelds one device at a time, phyelds-gpu all at
+once ([`src/gpu_speedup.py`](src/gpu_speedup.py)).
+
 ## The examples
 
 | Example | What it shows | Building blocks |

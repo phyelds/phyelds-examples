@@ -18,6 +18,11 @@ collective behaviour emerge.
 | ![A band of devices grows from the source to the target](assets/channel.gif) | ![The network splits into areas around elected leaders](assets/scr.gif) | ![20 robots align their headings and fly away as one flock](assets/vicsek.gif) |
 | [`src/channel.py`](src/channel.py) | [`src/scr.py`](src/scr.py) | [`src/VicsekFlocking.py`](src/VicsekFlocking.py) |
 
+![The same gradient on 5,000 devices: phyelds-gpu settles it before the plain runtime has done a handful of rounds](assets/gpu.gif)
+
+The same gradient, in real time on a CPU: phyelds one device at a time, phyelds-gpu all at
+once ([`src/gpu_speedup.py`](src/gpu_speedup.py)).
+
 ## The examples
 
 | Example | What it shows | Building blocks |
@@ -26,6 +31,7 @@ collective behaviour emerge.
 | [`channel.py`](src/channel.py) | The devices between a source and a target form a band, the shortest path between them | `distance_to`, `collect_or` |
 | [`scr.py`](src/scr.py) | The network splits into areas, each with an elected leader, and every device learns the size of its area | `elect_leaders`, `count_nodes`, `broadcast` |
 | [`VicsekFlocking.py`](src/VicsekFlocking.py) | 20 robots align their headings with their neighbours (Vicsek model) in the [VMAS](https://github.com/proroklab/VectorizedMultiAgentSimulator) physics simulator | `neighbors`, `phyelds.vmas` |
+| [`gpu_speedup.py`](src/gpu_speedup.py) | The same gradient on 1,000 and 10,000 devices, run one device at a time and then all at once as PyTorch tensors with [phyelds-gpu](https://phyelds.github.io/phyelds/integration/gpu/): same results, about 25–60× faster even on a CPU (optional, see below) | `distance_to`, `phyelds.gpu` |
 
 The whole channel is one function, run by every device:
 
@@ -59,6 +65,22 @@ poetry run python src/scr.py
 poetry run python src/VicsekFlocking.py   # VMAS: installs PyTorch, renders with pyglet
 ```
 
+The GPU example needs phyelds-gpu, an optional group, as it installs PyTorch; it runs on
+the GPU if PyTorch sees one, otherwise on the CPU:
+
+```bash
+poetry install --with gpu
+poetry run python src/gpu_speedup.py
+```
+
+On a CPU it prints something like:
+
+```text
+ devices |  plain (dev-rounds/s) |  batch (dev-rounds/s) | speedup
+    1000 |                68,232 |             1,729,812 |     25x
+   10000 |                62,729 |             3,645,410 |     58x
+```
+
 The VMAS example renders through pyglet, so it needs a display (or a virtual one,
 such as `xvfb-run`).
 
@@ -68,7 +90,7 @@ Vicsek flocking reads `agent.sense()` and sends `action.send(...)` through the
 typed objects shared with the VMAS host. Each robot sends an action every round,
 before the next physics step.
 
-To check the counter and the Vicsek example without rendering:
+To check the examples without rendering (the GPU one only with the `gpu` group installed):
 
 ```bash
 PYTHONPATH=src poetry run python -m unittest discover -s tests -v
